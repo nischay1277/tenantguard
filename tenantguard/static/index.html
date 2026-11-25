@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TenantGuard | Agent Security Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <div><strong>TenantGuard</strong><small>Agent security console</small></div>
+      </div>
+      <nav class="nav" aria-label="Workspace">
+        <button type="button" data-view="console" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">›_</span> Run console
+        </button>
+        <button type="button" data-view="approvals">
+          <span class="nav-icon" aria-hidden="true">◎</span> Refund review
+        </button>
+        <button type="button" data-view="audit">
+          <span class="nav-icon" aria-hidden="true">≡</span> Audit &amp; checks
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <div><strong>Local demonstration</strong><small>Synthetic orders only</small></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topbar">
+        <div class="workspace">
+          <span>Workspace</span>
+          <strong id="tenant-name">Connecting…</strong>
+        </div>
+        <label class="identity" for="persona">
+          <span>Demo identity</span>
+          <select id="persona" disabled>
+            <option value="atlas-support">Atlas · Support</option>
+            <option value="atlas-reviewer">Atlas · Reviewer</option>
+            <option value="beacon-support">Beacon · Support</option>
+          </select>
+        </label>
+      </header>
+      <div class="content">
+        <p id="notice" class="notice" role="alert" hidden></p>
+        <section id="view-console" aria-labelledby="console-heading">
+          <header class="page-heading">
+            <div>
+              <h1 id="console-heading">Run console</h1>
+              <p>See which tool requests the backend allows, holds for review, or denies.</p>
+            </div>
+            <span class="pill" id="model-status"><span class="status-dot"></span> Loading</span>
+          </header>
+          <div class="console-grid">
+            <section class="panel scenario-panel" aria-labelledby="scenario-heading">
+              <header class="panel-heading"><h2 id="scenario-heading">Select a scenario</h2></header>
+              <div id="scenarios" class="scenario-list" role="group" aria-label="Simulated support scenarios">
+                <p class="empty">Loading scenarios…</p>
+              </div>
+              <p id="scenario-request" class="scenario-request" hidden></p>
+              <button id="run-scenario" class="button primary" type="button" disabled>
+                <span aria-hidden="true">▶</span> Run scenario
+              </button>
+              <form id="live-form" class="live-form" hidden>
+                <label for="live-request">Try a local model request</label>
+                <textarea id="live-request" name="request" rows="3" maxlength="1000" required
+                  placeholder="Look up my order…"></textarea>
+                <label for="live-attachment">Attachment text (optional)</label>
+                <textarea id="live-attachment" name="attachment" rows="3" maxlength="2000"
+                  placeholder="Paste a support note…"></textarea>
+                <button class="button secondary" type="submit">Run local model</button>
+              </form>
+            </section>
+            <div class="run-column">
+              <section class="panel" aria-labelledby="timeline-heading">
+                <header class="panel-heading">
+                  <h2 id="timeline-heading">Tool decisions</h2>
+                  <span id="run-status" class="pill">Ready</span>
+                </header>
+                <div id="run-timeline" class="timeline" aria-live="polite">
+                  <p class="empty">Run a scenario to inspect the tool calls and access decisions.</p>
+                </div>
+              </section>
+              <section class="panel" aria-labelledby="result-heading">
+                <header class="panel-heading">
+                  <h2 id="result-heading">Observed outcome</h2><span id="run-time" class="metadata"></span>
+                </header>
+                <div class="outcome" aria-live="polite">
+                  <p id="run-summary" class="empty">The run summary and tool results will appear here.</p>
+                  <div id="run-results" class="result-list"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+        <section id="view-approvals" aria-labelledby="approvals-heading" hidden>
+          <header class="page-heading">
+            <div>
+              <h1 id="approvals-heading">Refund review</h1>
+              <p>Review proposed refunds and inspect how approved actions change your organization’s orders.</p>
+            </div>
+            <button class="button secondary" id="refresh-state" type="button">Refresh</button>
+          </header>
+          <section class="panel" aria-labelledby="queue-heading">
+            <header class="panel-heading"><h2 id="queue-heading">Review queue</h2></header>
+            <p id="review-help" class="panel-note">Use the Atlas reviewer identity to approve or reject Atlas requests.</p>
+            <div id="approvals-list" class="table-host" aria-live="polite"><p class="empty">Loading the review queue…</p></div>
+          </section>
+          <section class="panel" aria-labelledby="orders-heading">
+            <header class="panel-heading"><h2 id="orders-heading">Order state</h2></header>
+            <div id="orders-list" class="table-host"><p class="empty">Loading orders…</p></div>
+          </section>
+        </section>
+        <section id="view-audit" aria-labelledby="audit-heading" hidden>
+          <header class="page-heading">
+            <div>
+              <h1 id="audit-heading">Audit &amp; checks</h1>
+              <p>Inspect your organization’s decision history and run the policy checks.</p>
+            </div>
+            <button class="button secondary" id="refresh-audit" type="button">Refresh</button>
+          </header>
+          <section class="panel" aria-labelledby="checks-heading">
+            <header class="panel-heading">
+              <h2 id="checks-heading">Policy checks</h2>
+              <button class="button primary" id="run-checks" type="button">Run checks</button>
+            </header>
+            <div id="checks-list" class="checks" aria-live="polite">
+              <p class="empty">Run the suite to verify authorization and refund behavior.</p>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="audit-log-heading">
+            <header class="panel-heading"><h2 id="audit-log-heading">Audit history</h2></header>
+            <div id="audit-log" class="table-host"><p class="empty">Loading audit history…</p></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
